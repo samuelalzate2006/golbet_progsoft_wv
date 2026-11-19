@@ -1,2 +1,14 @@
 ﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+    // es-CO: the decimal separator is the comma, jQuery Validate expects the dot
+    $.validator.methods.number = function(value, element) {
+        return this.optional(element) || /^-?\d+(,\d+)?$/.test(value);
+    };
+
+    $.validator.methods.range = function(value, element, param) {
+        var number = parseFloat(value.replace(',', '.'));
+        return this.optional(element) || (number >= param[0] && number <= param[1]);
+    };
+</script>
