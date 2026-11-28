@@ -1,5 +1,6 @@
 ﻿// GolBet.Services/Implementations/MatchService.cs 
 
+using Microsoft.Extensions.Logging;
 using AutoMapper;
 using GolBet.Entities;
 using GolBet.Entities.Enums;
@@ -22,14 +23,18 @@ public class MatchService : IMatchService
     private readonly IBetRepository _betRepository;   // nuevo (cambio 1)
     private readonly IMapper _mapper;
 
+    private readonly ILogger<MatchService> _logger;
+
     public MatchService(
         IMatchRepository matchRepository,
         IBetRepository betRepository,                 // nuevo (cambio 2)
-        IMapper mapper)
+        IMapper mapper,
+        ILogger<MatchService> logger)
     {
         _matchRepository = matchRepository;
         _betRepository = betRepository;               // nuevo (cambio 3)
         _mapper = mapper;
+        _logger = logger;
     }
 
 
@@ -256,6 +261,12 @@ public class MatchService : IMatchService
         // 4. ONE save: the match, every bet and every balance — ONE transaction 
 
         await _matchRepository.UpdateAsync(match);
+
+        _logger.LogInformation(
+    "Match {MatchId} closed {HomeGoals}-{AwayGoals}: " +
+    "{ResolvedBets} bets resolved, {WonBets} won, {TotalPaid} paid",
+    match.Id, dto.HomeGoals, dto.AwayGoals,
+    summary.ResolvedBets, summary.WonBets, summary.TotalPaid);
 
 
 
